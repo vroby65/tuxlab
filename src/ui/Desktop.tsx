@@ -107,9 +107,9 @@ export function Desktop() {
                 <span className="wm-title">TuxLab</span>
                 <span className="wm-sub">Debian GNU/Linux · i386 · in your browser</span>
             </div>
-            <a className="watermark" href="https://github.com/h2n07" target="_blank" rel="noreferrer" title="github.com/h2n07">
+            <a className="watermark" href="https://github.com/vroby65/tuxlab" target="_blank" rel="noreferrer" title="github.com/vroby65/tuxlab">
                 <GitHubMark size={18} />
-                <span><b>h2n07</b><small>github.com/h2n07</small></span>
+                <span><b>vroby65</b><small>github.com/vroby65/tuxlab</small></span>
             </a>
             <div className="desktop-icons">
                 <button className="dicon" onDoubleClick={openTerminal} onClick={e => e.detail === 1 && (e.currentTarget as HTMLElement).focus()}>
