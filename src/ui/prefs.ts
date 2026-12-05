@@ -11,9 +11,9 @@ export interface Prefs {
 }
 
 export const SKINS: Array<{ id: Skin, name: string, note: string }> = [
-    { id: "ubuntu", name: "Kiểu Ubuntu", note: "Tông cam - tím" },
-    { id: "kali", name: "Kiểu Kali", note: "Tông xanh đen" },
-    { id: "fedora", name: "Kiểu Fedora", note: "Tông xanh dương - xám" },
+    { id: "ubuntu", name: "Stile Ubuntu", note: "Arancione e viola" },
+    { id: "kali", name: "Stile Kali", note: "Blu e nero" },
+    { id: "fedora", name: "Stile Fedora", note: "Blu e grigio" },
 ];
 
 const KEY = "ltht-prefs";

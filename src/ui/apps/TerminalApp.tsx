@@ -32,6 +32,9 @@ const THEMES: Record<string, any> = {
               brightCyan: "#56d4dd", brightWhite: "#ffffff" },
 };
 
+Terminal.strings.promptLabel = "Input del terminale";
+Terminal.strings.tooMuchOutput = "Troppo testo nel terminale da leggere";
+
 export function TerminalApp() {
     const host = useRef<HTMLDivElement>(null);
     const termRef = useRef<Terminal | null>(null);
@@ -124,23 +127,23 @@ export function TerminalApp() {
     return (
         <div className="app-terminal">
             <div className="toolbar small">
-                <button onClick={() => copySelection(termRef.current!)} title="Sao chép (Ctrl+Shift+C)">Sao chép</button>
-                <button onClick={() => pasteInto(termRef.current!)} title="Dán (Ctrl+Shift+V)">Dán</button>
+                <button onClick={() => copySelection(termRef.current!)} title="Copia (Ctrl+Shift+C)">Copia</button>
+                <button onClick={() => pasteInto(termRef.current!)} title="Incolla (Ctrl+Shift+V)">Incolla</button>
                 <span className="sep" />
-                <button onClick={() => zoom(-1)} title="Chữ nhỏ hơn (Ctrl+-)">A−</button>
+                <button onClick={() => zoom(-1)} title="Riduci il testo (Ctrl+-)">A−</button>
                 <span className="muted">{prefs.termFontSize}px</span>
-                <button onClick={() => zoom(1)} title="Chữ lớn hơn (Ctrl+=)">A+</button>
+                <button onClick={() => zoom(1)} title="Ingrandisci il testo (Ctrl+=)">A+</button>
                 <span className="sep" />
-                <button onClick={() => { machine.writeConsole("\x03"); termRef.current?.focus(); }} title="Gửi Ctrl+C (ngắt chương trình)">Ctrl+C</button>
-                <button onClick={() => { machine.writeConsole("\x04"); termRef.current?.focus(); }} title="Gửi Ctrl+D (hết dữ liệu vào / EOF)">Ctrl+D</button>
+                <button onClick={() => { machine.writeConsole("\x03"); termRef.current?.focus(); }} title="Invia Ctrl+C (interrompi il programma)">Ctrl+C</button>
+                <button onClick={() => { machine.writeConsole("\x04"); termRef.current?.focus(); }} title="Invia Ctrl+D (fine dell'input / EOF)">Ctrl+D</button>
                 <span className="grow" />
-                <span className="muted" title="Kích thước terminal (cột x dòng) - stty size trong Linux trả về giá trị này">{size}</span>
+                <span className="muted" title="Dimensioni del terminale in colonne e righe">{size}</span>
             </div>
             <div className="term-host" ref={host} onClick={() => termRef.current?.focus()} />
             {busy && (
                 <div className="term-overlay">
                     <div className="spinner" />
-                    <div>{status.message || "Đang chuẩn bị máy ảo..."}</div>
+                    <div>{status.message || "Preparazione della macchina virtuale…"}</div>
                     {status.progress !== undefined && <progress value={status.progress} max={1} />}
                 </div>
             )}
@@ -159,7 +162,7 @@ async function pasteInto(term: Terminal) {
         const text = await navigator.clipboard.readText();
         if(text) term.paste(text);
     } catch {
-        alert("Trình duyệt chặn đọc clipboard. Hãy dùng Ctrl+Shift+V hoặc chuột phải > Dán trong terminal.");
+        alert("Il browser non consente di leggere gli appunti. Usa Ctrl+Shift+V o il menu contestuale del terminale.");
     }
     term.focus();
 }

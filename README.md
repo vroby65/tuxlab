@@ -1,6 +1,6 @@
 # TuxLab — a real Linux desktop in your browser
 
-**▶ Try it: https://h2n07.github.io/tuxlab/** · [Tiếng Việt](README.vi.md)
+**▶ Try it: https://h2n07.github.io/tuxlab/** · [Tiếng Việt](README.vi.md) · [Italiano](README.it.md)
 
 TuxLab is a static website that boots a **real Debian GNU/Linux 12 (bookworm) i386** system
 inside your browser using the [v86](https://github.com/copy/v86) x86 emulator (WebAssembly),

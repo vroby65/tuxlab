@@ -14,7 +14,7 @@ export function extOf(name: string): string {
 }
 
 function gfs() {
-    if(!machine.gfs) throw new Error("Máy ảo chưa sẵn sàng");
+    if(!machine.gfs) throw new Error("La macchina virtuale non è pronta");
     return machine.gfs;
 }
 
@@ -36,7 +36,7 @@ export async function openPath(e: Entry | string) {
     const data = await gfs().read(path);
     if(data.length < 4 * 1024 * 1024 && looksText(data)) { openEditor(path); return; }
     if(data[0] === 0x7f && data[1] === 0x45 && data[2] === 0x4c && data[3] === 0x46) {
-        if(confirm(`"${name}" là tệp thực thi ELF. Chạy trong terminal?\n\n(Bấm Huỷ để tải tệp xuống máy)`)) {
+        if(confirm(`"${name}" è un eseguibile ELF. Avviarlo nel terminale?\n\n(Premi Annulla per scaricare il file)`)) {
             runInTerminal(`cd ${shq(dirname(path))} && ./${shq(name)}`);
             return;
         }
@@ -45,7 +45,7 @@ export async function openPath(e: Entry | string) {
 }
 
 export function openEditor(path: string) {
-    wm.open("editor", { path, key: "editor:" + path }, basename(path) + " - Trình soạn thảo");
+    wm.open("editor", { path, key: "editor:" + path }, basename(path) + " - Editor");
 }
 
 export function openFiles(path = HOME) {
@@ -54,7 +54,7 @@ export function openFiles(path = HOME) {
         wm.update(existing.id, { props: { ...existing.props, path, nav: Date.now() } });
         wm.focus(existing.id);
     } else {
-        wm.open("files", { path }, "Tệp");
+        wm.open("files", { path }, "File");
     }
 }
 
@@ -174,7 +174,7 @@ export async function uploadFiles(items: Array<{ file: File, relPath: string }>,
         if(g.exists(target)) {
             const st = g.stat(target)!;
             if(st.type === "dir") continue;
-            if(!confirm(`"${relPath}" đã tồn tại. Ghi đè?`)) continue;
+            if(!confirm(`"${relPath}" esiste già. Sovrascrivere?`)) continue;
         }
         const data = new Uint8Array(await file.arrayBuffer());
         const exec = data[0] === 0x7f && data[1] === 0x45 && data[2] === 0x4c && data[3] === 0x46;

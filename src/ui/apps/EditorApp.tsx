@@ -38,7 +38,7 @@ function languageLabel(name: string): string {
     if(ext === "asm") return "Assembly";
     if(ext === "sh") return "Shell";
     if(name === "Makefile") return "Makefile";
-    return "Văn bản";
+    return "Testo";
 }
 
 export function EditorApp({ winId, path }: { winId: string, path: string }) {
@@ -95,7 +95,7 @@ export function EditorApp({ winId, path }: { winId: string, path: string }) {
         });
         const view = new EditorView({ state, parent: host.current! });
         viewRef.current = view;
-        wm.setCloseGuard(winId, () => !dirtyRef.current || confirm(`"${name}" có thay đổi chưa lưu. Đóng mà không lưu?`));
+        wm.setCloseGuard(winId, () => !dirtyRef.current || confirm(`"${name}" ha modifiche non salvate. Chiudere senza salvare?`));
         return () => { view.destroy(); wm.setCloseGuard(winId, null); };
     }, [path]);
 
@@ -103,20 +103,20 @@ export function EditorApp({ winId, path }: { winId: string, path: string }) {
         viewRef.current?.dispatch({ effects: fontComp.current.reconfigure(fontTheme(prefs.editorFontSize)) });
     }, [prefs.editorFontSize]);
 
-    useEffect(() => { wm.setTitle(winId, (dirty ? "● " : "") + name + " - Trình soạn thảo"); }, [dirty, name, winId]);
+    useEffect(() => { wm.setTitle(winId, (dirty ? "● " : "") + name + " - Editor"); }, [dirty, name, winId]);
 
     // nạp tệp khi máy sẵn sàng; tự nạp lại nếu tệp bị đổi từ terminal mà chưa sửa gì
     useEffect(() => {
         if(status.phase !== "ready" || !machine.gfs) return;
         const st = machine.gfs.stat(path);
         if(!st) {
-            if(loaded.current) setMsg("Tệp đã bị xoá hoặc đổi tên bên ngoài. Lưu (Ctrl+S) sẽ tạo lại tệp.");
-            else if(!loaded.current) { loaded.current = { mtime: 0, size: 0, text: "" }; setMsg("Tệp mới (chưa có trên đĩa)"); }
+            if(loaded.current) setMsg("Il file è stato eliminato o rinominato. Salvandolo (Ctrl+S) lo ricrei.");
+            else if(!loaded.current) { loaded.current = { mtime: 0, size: 0, text: "" }; setMsg("Nuovo file (non ancora salvato)"); }
             return;
         }
         if(loaded.current && loaded.current.mtime === st.mtime && loaded.current.size === st.size) return;
         if(loaded.current && dirtyRef.current) {
-            setMsg("Tệp vừa bị thay đổi bên ngoài (terminal). Lưu sẽ ghi đè thay đổi đó.");
+            setMsg("Il file è stato modificato dal terminale. Salvando sovrascriverai la modifica.");
             return;
         }
         machine.gfs.readText(path).then(text => {
@@ -125,9 +125,9 @@ export function EditorApp({ winId, path }: { winId: string, path: string }) {
             loaded.current = { mtime: st.mtime, size: st.size, text };
             view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: text } });
             setDirty(false);
-            setMsg(first ? "" : "Đã nạp lại vì tệp thay đổi bên ngoài");
+            setMsg(first ? "" : "File ricaricato dopo una modifica esterna");
             if(first) view.focus();
-        }).catch(e => setMsg("Không đọc được tệp: " + e.message));
+        }).catch(e => setMsg("Impossibile leggere il file: " + e.message));
     }, [status.phase, ver, path]);
 
     async function doSave(): Promise<boolean> {
@@ -139,18 +139,18 @@ export function EditorApp({ winId, path }: { winId: string, path: string }) {
             const st = machine.gfs.stat(path)!;
             loaded.current = { mtime: st.mtime, size: st.size, text };
             setDirty(false);
-            setMsg("Đã lưu " + new Date().toLocaleTimeString("vi-VN"));
+            setMsg("Salvato " + new Date().toLocaleTimeString("it-IT"));
             machine.saveNow();
             return true;
         } catch(e: any) {
-            setMsg(e instanceof FsError ? e.message : "Lỗi khi lưu: " + e.message);
+            setMsg(e instanceof FsError ? e.message : "Errore di salvataggio: " + e.message);
             return false;
         }
     }
 
     async function compileRun() {
         const cmd = buildCommand(path);
-        if(!cmd) { setMsg("Chưa biết cách biên dịch loại tệp này"); return; }
+        if(!cmd) { setMsg("Non so come compilare questo tipo di file"); return; }
         if(dirtyRef.current && !await doSave()) return;
         runInTerminal(cmd);
     }
@@ -164,27 +164,27 @@ export function EditorApp({ winId, path }: { winId: string, path: string }) {
     return (
         <div className="app-editor">
             <div className="toolbar">
-                <button onClick={doSave} disabled={!dirty} title="Lưu vào máy ảo (Ctrl+S)">Lưu</button>
+                <button onClick={doSave} disabled={!dirty} title="Salva nella macchina virtuale (Ctrl+S)">Salva</button>
                 <button className="primary" onClick={compileRun} disabled={!cmd || status.phase !== "ready"}
-                        title={cmd ? "Mở terminal và gõ: " + cmd + "  (F5)" : "Không hỗ trợ loại tệp này"}>
-                    ▶ Biên dịch &amp; chạy
+                        title={cmd ? "Apri il terminale ed esegui: " + cmd + "  (F5)" : "Tipo di file non supportato"}>
+                    ▶ Compila ed esegui
                 </button>
                 <span className="sep" />
-                <button onClick={() => zoom(-1)} title="Chữ nhỏ hơn">A−</button>
-                <button onClick={() => zoom(1)} title="Chữ lớn hơn">A+</button>
-                <button onClick={() => openFiles(dirname(path))} title="Mở thư mục chứa tệp">Thư mục</button>
-                <button onClick={() => downloadEntry(path)} title="Tải tệp về máy thật">Tải xuống</button>
+                <button onClick={() => zoom(-1)} title="Riduci il testo">A−</button>
+                <button onClick={() => zoom(1)} title="Ingrandisci il testo">A+</button>
+                <button onClick={() => openFiles(dirname(path))} title="Apri la cartella del file">Cartella</button>
+                <button onClick={() => downloadEntry(path)} title="Scarica il file sul computer">Scarica</button>
                 <span className="grow" />
-                {cmd && <code className="cmd-preview" title="Lệnh sẽ được gõ vào terminal">{cmd}</code>}
+                {cmd && <code className="cmd-preview" title="Comando che verrà eseguito nel terminale">{cmd}</code>}
             </div>
             <div className="editor-host" ref={host} />
             <div className="statusbar">
                 <span className="mono">{shortPath}</span>
-                <span>{dirty ? "● Chưa lưu" : "Đã lưu"}</span>
+                <span>{dirty ? "● Non salvato" : "Salvato"}</span>
                 {msg && <span className="muted">{msg}</span>}
                 <span className="grow" />
                 <span className="muted">{languageLabel(name)}</span>
-                <span className="muted">Dòng:Cột {cursor}</span>
+                <span className="muted">Riga:Colonna {cursor}</span>
             </div>
         </div>
     );

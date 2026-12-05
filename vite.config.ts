@@ -40,11 +40,11 @@ function serveImage(): Plugin {
         closeBundle() {
             if(EXTERNAL_IMAGE || process.env.LTHT_SKIP_IMAGE_COPY) return;
             if(!fs.existsSync(path.join(IMAGE_DIR, "fs.json"))) {
-                console.warn(`[ltht] Chưa có ảnh ở ${IMAGE_DIR} - hãy chạy image/build-image.sh`);
+                console.warn(`[ltht] Immagine non trovata in ${IMAGE_DIR} - esegui image/build-image.sh`);
                 return;
             }
             const out = path.resolve(__dirname, "dist/image");
-            console.log(`[ltht] chép ảnh ${IMAGE_DIR} -> ${out}`);
+            console.log(`[ltht] Copia dell’immagine ${IMAGE_DIR} -> ${out}`);
             fs.cpSync(IMAGE_DIR, out, { recursive: true, filter: (src) => !src.endsWith("build-log.txt") });
         },
     };
@@ -61,8 +61,8 @@ export default defineConfig({
             manifest: {
                 name: "TuxLab",
                 short_name: "TuxLab",
-                description: "A real Debian 12 i386 Linux desktop in your browser (v86/WebAssembly)",
-                lang: "vi",
+                description: "Un desktop Debian 12 i386 nel browser (v86/WebAssembly)",
+                lang: "it",
                 theme_color: "#2c001e",
                 background_color: "#1e1e1e",
                 display: "standalone",

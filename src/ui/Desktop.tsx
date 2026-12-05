@@ -64,7 +64,7 @@ function useFullscreen() {
 }
 
 function newEditor() {
-    const name = prompt("Tên tệp mới trong ~/LTHT (vd. Lab1/bai1.c hoặc Lab2/bai1.s):", "Lab1/bai1.c");
+    const name = prompt("Nome del file in ~/LTHT (es. Lab1/bai1.c o Lab2/bai1.s):", "Lab1/bai1.c");
     if(name) openEditor(HOME + "/LTHT/" + name.replace(/^\/+/, ""));
 }
 
@@ -92,8 +92,8 @@ export function Desktop() {
 
     const launchers: Array<{ app: AppKind, label: string, run: () => void }> = [
         { app: "terminal", label: "Terminal", run: openTerminal },
-        { app: "files", label: "Tệp", run: () => openFiles() },
-        { app: "editor", label: "Trình soạn thảo", run: newEditor },
+        { app: "files", label: "File", run: () => openFiles() },
+        { app: "editor", label: "Editor", run: newEditor },
     ];
 
     const phaseClass = status.phase === "ready" ? "ok" : status.phase === "error" ? "err" : "busy";
@@ -116,7 +116,7 @@ export function Desktop() {
                     <IconTerminal size={44} /><span>Terminal</span>
                 </button>
                 <button className="dicon" onDoubleClick={() => openFiles()}>
-                    <IconFolder size={44} /><span>Thư mục nhà</span>
+                    <IconFolder size={44} /><span>Cartella personale</span>
                 </button>
                 <button className="dicon" onDoubleClick={() => openFiles(HOME + "/LTHT")}>
                     <IconFolder size={44} /><span>LTHT</span>
@@ -127,8 +127,8 @@ export function Desktop() {
                 <button className="dicon" onDoubleClick={() => openEditor(HOME + "/LTHT/Lab2/example.s")}>
                     <IconEditor size={44} /><span>example.s</span>
                 </button>
-                <button className="dicon" onDoubleClick={() => wm.open("about", {}, "Hướng dẫn và thông tin")}>
-                    <IconHelp size={44} /><span>Hướng dẫn</span>
+                <button className="dicon" onDoubleClick={() => wm.open("about", {}, "Guida e informazioni")}>
+                    <IconHelp size={44} /><span>Guida</span>
                 </button>
             </div>
 
@@ -140,9 +140,9 @@ export function Desktop() {
 
             {status.phase === "error" && (
                 <div className="boot-error">
-                    <b>Không khởi động được máy ảo</b>
+                    <b>Impossibile avviare la macchina virtuale</b>
                     <p>{status.message}</p>
-                    <button onClick={() => location.reload()}>Thử lại</button>
+                    <button onClick={() => location.reload()}>Riprova</button>
                 </div>
             )}
 
@@ -152,14 +152,14 @@ export function Desktop() {
                         <div><b>TuxLab</b><div className="muted small">Debian 12 i386 · {skinName}</div></div></div>
                     {[
                         { icon: ICONS.terminal(22), label: "Terminal", run: openTerminal },
-                        { icon: ICONS.files(22), label: "Tệp", run: () => openFiles() },
-                        { icon: ICONS.editor(22), label: "Trình soạn thảo (tệp mới)", run: newEditor },
+                        { icon: ICONS.files(22), label: "File", run: () => openFiles() },
+                        { icon: ICONS.editor(22), label: "Editor (nuovo file)", run: newEditor },
                         { icon: ICONS.files(22), label: "Lab 1 (C/C++)", run: () => openFiles(HOME + "/LTHT/Lab1") },
                         { icon: ICONS.files(22), label: "Lab 2 (Assembly)", run: () => openFiles(HOME + "/LTHT/Lab2") },
-                        { icon: ICONS.settings(22), label: "Cài đặt, xuất/nhập .zip, đặt lại máy", run: () => wm.open("settings", {}, "Cài đặt") },
-                        { icon: ICONS.log(22), label: "Nhật ký khởi động", run: () => wm.open("log", {}, "Nhật ký khởi động (ttyS0)") },
-                        { icon: ICONS.about(22), label: "Hướng dẫn và thông tin", run: () => wm.open("about", {}, "Hướng dẫn và thông tin") },
-                        { icon: <span className="fs-ico">⛶</span>, label: fullscreen ? "Thoát toàn màn hình" : "Toàn màn hình", run: toggleFullscreen },
+                        { icon: ICONS.settings(22), label: "Impostazioni, importazione ed esportazione ZIP, ripristino", run: () => wm.open("settings", {}, "Impostazioni") },
+                        { icon: ICONS.log(22), label: "Registro di avvio", run: () => wm.open("log", {}, "Registro di avvio (ttyS0)") },
+                        { icon: ICONS.about(22), label: "Guida e informazioni", run: () => wm.open("about", {}, "Guida e informazioni") },
+                        { icon: <span className="fs-ico">⛶</span>, label: fullscreen ? "Esci da schermo intero" : "Schermo intero", run: toggleFullscreen },
                     ].map((it, i) => (
                         <button key={i} onClick={() => { setMenuOpen(false); it.run(); }}>{it.icon}<span>{it.label}</span></button>
                     ))}
@@ -167,7 +167,7 @@ export function Desktop() {
             )}
 
             <div className="taskbar">
-                <button className={"start" + (menuOpen ? " open" : "")} title="Ứng dụng"
+                <button className={"start" + (menuOpen ? " open" : "")} title="Applicazioni"
                         onPointerDown={e => e.stopPropagation()} onClick={() => setMenuOpen(o => !o)}>
                     <SkinLogo skin={prefs.skin} size={24} />
                 </button>
@@ -185,25 +185,25 @@ export function Desktop() {
                 </div>
                 <div className="tray">
                     <span className={"vmstate " + phaseClass} title={status.message}
-                          onClick={() => wm.open("about", {}, "Hướng dẫn và thông tin")}>
-                        <i />{status.phase === "ready" ? "Debian i386" : status.phase === "error" ? "Lỗi" : (status.message || "Đang chuẩn bị...").slice(0, 46)}
+                          onClick={() => wm.open("about", {}, "Guida e informazioni")}>
+                        <i />{status.phase === "ready" ? "Debian i386" : status.phase === "error" ? "Errore" : (status.message || "Preparazione…").slice(0, 46)}
                         {status.progress !== undefined && status.phase !== "ready" && <progress value={status.progress} max={1} />}
                     </span>
                     {status.phase === "ready" && (
-                        <span className="saved" title={machine.persist?.lastError ? "Lỗi lưu: " + machine.persist.lastError : "Đĩa máy ảo được tự động lưu vào trình duyệt"}>
-                            {machine.persist?.lastError ? "⚠ Lỗi lưu" : saved ? "✓ Đã lưu" : "Đang lưu"}
+                        <span className="saved" title={machine.persist?.lastError ? "Errore di salvataggio: " + machine.persist.lastError : "Il disco della VM viene salvato automaticamente nel browser"}>
+                            {machine.persist?.lastError ? "⚠ Errore di salvataggio" : saved ? "✓ Salvato" : "Salvataggio in corso"}
                         </span>
                     )}
-                    <button className="fsbtn" onClick={toggleFullscreen} title={fullscreen ? "Thoát toàn màn hình (Esc)" : "Toàn màn hình"}
-                            aria-label="Toàn màn hình">
+                    <button className="fsbtn" onClick={toggleFullscreen} title={fullscreen ? "Esci da schermo intero (Esc)" : "Schermo intero"}
+                            aria-label="Schermo intero">
                         <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
                             {fullscreen
                                 ? <path d="M7 2v5H2M11 2v5h5M7 16v-5H2M11 16v-5h5" />
                                 : <path d="M2 7V2h5M16 7V2h-5M2 11v5h5M16 11v5h-5" />}
                         </svg>
                     </button>
-                    <span className="clock">{now.toLocaleTimeString("vi-VN", { hour: "2-digit", minute: "2-digit" })}<br />
-                        <small>{now.toLocaleDateString("vi-VN")}</small></span>
+                    <span className="clock">{now.toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })}<br />
+                        <small>{now.toLocaleDateString("it-IT")}</small></span>
                 </div>
             </div>
             <MenuHost />

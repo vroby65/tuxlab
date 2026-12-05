@@ -106,7 +106,7 @@ export class GuestFS extends EventTarget {
             const inode = this.fs.inodes[next];
             const isLast = i === parts.length - 1;
             if((inode.mode & S_IFMT) === S_IFLNK && (!isLast || followLast)) {
-                if(++hops > 40) throw new FsError("ELOOP", "Quá nhiều liên kết tượng trưng");
+                if(++hops > 40) throw new FsError("ELOOP", "Troppi collegamenti simbolici");
                 const base = inode.symlink.startsWith("/") ? [] : parts.slice(0, i);
                 parts = normalize([...base, inode.symlink, ...parts.slice(i + 1)].join("/")).split("/").filter(Boolean);
                 id = 0;
@@ -149,9 +149,9 @@ export class GuestFS extends EventTarget {
 
     list(path: string): Entry[] {
         const id = this.lookup(path, true);
-        if(id === -1) throw new FsError("ENOENT", "Không tồn tại: " + path);
+        if(id === -1) throw new FsError("ENOENT", "Non trovato: " + path);
         const inode = this.fs.inodes[id];
-        if((inode.mode & S_IFMT) !== S_IFDIR) throw new FsError("ENOTDIR", "Không phải thư mục: " + path);
+        if((inode.mode & S_IFMT) !== S_IFDIR) throw new FsError("ENOTDIR", "Non è una cartella: " + path);
         const out: Entry[] = [];
         for(const [name, cid] of inode.direntries) {
             if(name === "." || name === "..") continue;
@@ -162,9 +162,9 @@ export class GuestFS extends EventTarget {
 
     async read(path: string): Promise<Uint8Array> {
         const id = this.lookup(path, true);
-        if(id === -1) throw new FsError("ENOENT", "Không tồn tại: " + path);
+        if(id === -1) throw new FsError("ENOENT", "Non trovato: " + path);
         const inode = this.fs.inodes[id];
-        if((inode.mode & S_IFMT) !== S_IFREG) throw new FsError("EISDIR", "Không phải tệp thường: " + path);
+        if((inode.mode & S_IFMT) !== S_IFREG) throw new FsError("EISDIR", "Non è un file regolare: " + path);
         const data: Uint8Array | null = await this.fs.Read(id, 0, inode.size);
         return data ? data.slice(0, inode.size) : new Uint8Array(0);
     }
@@ -184,19 +184,19 @@ export class GuestFS extends EventTarget {
 
     private requireWritableDir(dirId: number, path: string) {
         if(!this.canWrite(dirId)) {
-            throw new FsError("EACCES", `Không có quyền ghi vào thư mục ${path} (Permission denied). ` +
-                "Hãy dùng terminal với sudo nếu thực sự cần.");
+            throw new FsError("EACCES", `Permesso di scrittura negato nella cartella ${path} (Permission denied). ` +
+                "Se necessario, usa sudo nel terminale.");
         }
     }
 
     private parentOf(path: string): { pid: number, name: string } {
         const dir = dirname(path);
         const name = basename(path);
-        if(!name) throw new FsError("EINVAL", "Đường dẫn không hợp lệ");
-        if(name.includes("/") || name === "." || name === "..") throw new FsError("EINVAL", "Tên không hợp lệ");
+        if(!name) throw new FsError("EINVAL", "Percorso non valido");
+        if(name.includes("/") || name === "." || name === "..") throw new FsError("EINVAL", "Nome non valido");
         const pid = this.lookup(dir, true);
-        if(pid === -1) throw new FsError("ENOENT", "Thư mục cha không tồn tại: " + dir);
-        if((this.fs.inodes[pid].mode & S_IFMT) !== S_IFDIR) throw new FsError("ENOTDIR", dir + " không phải thư mục");
+        if(pid === -1) throw new FsError("ENOENT", "Cartella superiore non trovata: " + dir);
+        if((this.fs.inodes[pid].mode & S_IFMT) !== S_IFDIR) throw new FsError("ENOTDIR", dir + " non è una cartella");
         return { pid, name };
     }
 
@@ -223,8 +223,8 @@ export class GuestFS extends EventTarget {
             this.touch(pid);
         } else {
             const inode = this.fs.inodes[id];
-            if((inode.mode & S_IFMT) !== S_IFREG) throw new FsError("EISDIR", path + " không phải tệp thường");
-            if(!this.canWrite(id)) throw new FsError("EACCES", `Không có quyền ghi ${path} (Permission denied)`);
+            if((inode.mode & S_IFMT) !== S_IFREG) throw new FsError("EISDIR", path + " non è un file regolare");
+            if(!this.canWrite(id)) throw new FsError("EACCES", `Permesso di scrittura negato: ${path} (Permission denied)`);
         }
         const buf = new Uint8Array(bytes.length);
         buf.set(bytes);
@@ -234,7 +234,7 @@ export class GuestFS extends EventTarget {
     }
 
     mkdir(path: string): void {
-        if(this.exists(path)) throw new FsError("EEXIST", "Đã tồn tại: " + basename(path));
+        if(this.exists(path)) throw new FsError("EEXIST", "Esiste già: " + basename(path));
         const { pid, name } = this.parentOf(path);
         this.requireWritableDir(pid, dirname(path));
         const id = this.fs.CreateDirectory(name, pid);
@@ -252,7 +252,7 @@ export class GuestFS extends EventTarget {
             cur += "/" + part;
             const st = this.stat(cur);
             if(!st) this.mkdir(cur);
-            else if(st.type !== "dir") throw new FsError("ENOTDIR", cur + " không phải thư mục");
+            else if(st.type !== "dir") throw new FsError("ENOTDIR", cur + " non è una cartella");
         }
     }
 
@@ -260,22 +260,22 @@ export class GuestFS extends EventTarget {
         from = normalize(from);
         to = normalize(to);
         if(from === to) return;
-        if(to.startsWith(from + "/")) throw new FsError("EINVAL", "Không thể chuyển thư mục vào bên trong chính nó");
+        if(to.startsWith(from + "/")) throw new FsError("EINVAL", "Non puoi spostare una cartella dentro se stessa");
         const src = this.parentOf(from);
-        if(this.fs.Search(src.pid, src.name) === -1) throw new FsError("ENOENT", "Không tồn tại: " + from);
+        if(this.fs.Search(src.pid, src.name) === -1) throw new FsError("ENOENT", "Non trovato: " + from);
         const dst = this.parentOf(to);
         this.requireWritableDir(src.pid, dirname(from));
         this.requireWritableDir(dst.pid, dirname(to));
-        if(this.fs.Search(dst.pid, dst.name) !== -1) throw new FsError("EEXIST", "Đích đã tồn tại: " + basename(to));
+        if(this.fs.Search(dst.pid, dst.name) !== -1) throw new FsError("EEXIST", "La destinazione esiste già: " + basename(to));
         const ret = await this.fs.Rename(src.pid, src.name, dst.pid, dst.name);
-        if(ret < 0) throw new FsError("EIO", "Đổi tên thất bại (mã " + ret + ")");
+        if(ret < 0) throw new FsError("EIO", "Impossibile rinominare (codice " + ret + ")");
         this.touch(src.pid);
         this.touch(dst.pid);
     }
 
     remove(path: string): void {
         path = normalize(path);
-        if(path === "/" || path === HOME) throw new FsError("EPERM", "Không thể xoá " + path);
+        if(path === "/" || path === HOME) throw new FsError("EPERM", "Impossibile eliminare " + path);
         const { pid, name } = this.parentOf(path);
         const id = this.fs.Search(pid, name);
         if(id === -1) return;
@@ -294,13 +294,13 @@ export class GuestFS extends EventTarget {
             }
         }
         const ret = this.fs.Unlink(pid, name);
-        if(ret < 0) throw new FsError("EIO", "Xoá thất bại: " + name + " (mã " + ret + ")");
+        if(ret < 0) throw new FsError("EIO", "Eliminazione non riuscita: " + name + " (codice " + ret + ")");
     }
 
     async copy(from: string, to: string): Promise<void> {
         const st = this.stat(from, false);
-        if(!st) throw new FsError("ENOENT", "Không tồn tại: " + from);
-        if(this.exists(to)) throw new FsError("EEXIST", "Đích đã tồn tại: " + basename(to));
+        if(!st) throw new FsError("ENOENT", "Non trovato: " + from);
+        if(this.exists(to)) throw new FsError("EEXIST", "La destinazione esiste già: " + basename(to));
         if(st.type === "dir") {
             this.mkdir(to);
             for(const e of this.list(from)) await this.copy(e.path, join(to, e.name));
@@ -317,9 +317,9 @@ export class GuestFS extends EventTarget {
 
     chmod(path: string, mode: number) {
         const id = this.lookup(path, true);
-        if(id === -1) throw new FsError("ENOENT", "Không tồn tại: " + path);
+        if(id === -1) throw new FsError("ENOENT", "Non trovato: " + path);
         const inode = this.fs.inodes[id];
-        if(inode.uid !== STUDENT_UID) throw new FsError("EPERM", "Chỉ chủ sở hữu mới đổi được quyền (Operation not permitted)");
+        if(inode.uid !== STUDENT_UID) throw new FsError("EPERM", "Solo il proprietario può cambiare i permessi (Operation not permitted)");
         inode.mode = (inode.mode & S_IFMT) | (mode & 0o7777);
         inode.ctime = Math.floor(Date.now() / 1000);
         this.changed();
