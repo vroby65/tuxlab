@@ -1,0 +1,72 @@
+name: Deploy TuxLab to Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: tuxlab-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch the pinned Debian image from upstream
+        shell: bash
+        env:
+          TUXLAB_IMAGE_COMMIT: 9933eb413559995c4bc62b3c9ebf73367e1928fa
+        run: |
+          set -euo pipefail
+          upstream="$RUNNER_TEMP/tuxlab-upstream-image"
+          git init -q "$upstream"
+          git -C "$upstream" fetch --no-tags --depth=1 https://github.com/h2n07/tuxlab.git "$TUXLAB_IMAGE_COMMIT"
+          test "$(git -C "$upstream" rev-parse FETCH_HEAD)" = "$TUXLAB_IMAGE_COMMIT"
+          git -C "$upstream" archive FETCH_HEAD image | tar -xf - -C "$upstream"
+          for file in manifest.json fs.json bzImage initrd.img; do
+            test -s "$upstream/image/$file"
+          done
+          echo "LTHT_IMAGE_DIR=$upstream/image" >> "$GITHUB_ENV"
+
+      - name: Build and verify the site
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run build
+          test -s dist/index.html
+          grep -q 'src="\./assets/' dist/index.html
+          for file in manifest.json fs.json bzImage initrd.img; do
+            test -s "dist/image/$file"
+          done
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

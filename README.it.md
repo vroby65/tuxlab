@@ -15,3 +15,7 @@ Per un laboratorio senza accesso a Internet, verifica l’avvio sul portatile ch
 [Documentazione originale in inglese](README.md) · [Documentazione originale in vietnamita](README.vi.md)
 
 Progetto originale: [h2n07/tuxlab](https://github.com/h2n07/tuxlab), di Nguyễn Chí Hải, [licenza MIT](LICENSE). I componenti di terze parti mantengono le proprie licenze.
+
+## Pubblicazione su GitHub Pages
+
+In **Settings → Pages**, seleziona **GitHub Actions** come sorgente. In **Actions → Deploy TuxLab to Pages** puoi avviare il workflow da **Run workflow** sul ramo `main`. Il workflow pubblica `dist/`, non i sorgenti TypeScript, e include una versione fissata dell’immagine Debian originale. Non occorre caricare o ricostruire l’immagine sul proprio computer.
